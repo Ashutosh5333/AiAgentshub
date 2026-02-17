@@ -1,0 +1,6 @@
+2025-01-24 15:12:54 [WARN]: HTTP Request - {"method":"POST","url":"/register","status":400,"responseTime":"1055ms","userId":"Unauthenticated"}
+2025-01-24 15:12:54 [INFO]: {"method":"POST","url":"/api/hospital/register","status":"400","responseTime":"1048.868"} - {}
+2025-01-24 15:17:18 [WARN]: HTTP Request - {"method":"POST","url":"/register","status":400,"responseTime":"637ms","userId":"Unauthenticated"}
+2025-01-24 15:17:18 [INFO]: {"method":"POST","url":"/api/hospital/register","status":"400","responseTime":"636.218"} - {}
+2025-01-24 15:26:59 [INFO]: HTTP Request - {"method":"POST","url":"/login","status":200,"responseTime":"793ms","userId":"Unauthenticated"}
+2025-01-24 15:26:59 [INFO]: {"method":"POST","url":"/api/admin/login","status":"200","responseTime":"792.608"} - {}

@@ -1,0 +1,97 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Quote, Award } from 'lucide-react';
+
+export const LiveCarousel = ({ feedbackList = [] }) => {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (feedbackList.length <= 1) return;
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % feedbackList.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [feedbackList.length]);
+
+  if (feedbackList.length === 0) return (
+    <div className="h-screen bg-slate-950 flex items-center justify-center text-slate-500 italic tracking-widest">
+      Waiting for recognitions...
+    </div>
+  );
+
+  const current = feedbackList[index];
+
+  return (
+    <div className="min-h-screen w-full bg-[#020617] flex items-center justify-center
+     p-4 sm:p-8 md:p-12 overflow-x-hidden relative select-none">
+      
+      {/* Dynamic Background Ambience */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500/10 via-transparent to-transparent pointer-events-none" />
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current.timestamp || index}
+          initial={{ opacity: 0, y: 30, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -30, scale: 1.02 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full max-w-6xl bg-white/5 backdrop-blur-2xl border border-white/10 
+                     p-8 sm:p-12 md:p-16 lg:p-20 
+                     rounded-[2rem] sm:rounded-[3rem] md:rounded-[4rem] 
+                     shadow-[0_50px_100px_rgba(0,0,0,0.5)] text-center my-10"
+        >
+          {/* Floating Emoji - Scaled for screens */}
+          <div className="absolute -top-10 sm:-top-14 lg:-top-20 left-1/2 -translate-x-1/2 
+                          text-6xl sm:text-7xl md:text-8xl lg:text-9xl drop-shadow-2xl">
+            {current.emoji}
+          </div>
+
+          <div className="space-y-6 sm:space-y-8 md:space-y-10 pt-4 sm:pt-6 md:pt-10">
+            <header className="space-y-2 sm:space-y-4">
+              {/* Fluid Header Text */}
+              <h2 className="text-[clamp(2rem,6vw,5rem)] font-black text-white tracking-tighter leading-[1.1]">
+                {current.name}
+              </h2>
+              <p className="text-xs sm:text-sm md:text-lg lg:text-xl text-indigo-400 font-bold uppercase tracking-[0.3em] sm:tracking-[0.5em]">
+                {current.role}
+              </p>
+            </header>
+
+            {/* Quote Section */}
+            <div className="relative max-w-4xl mx-auto py-4 sm:py-6 md:py-8">
+              <Quote 
+                className="absolute -top-4 -left-4 sm:-top-8 sm:-left-8 text-white/5 w-12 h-12 sm:w-24 sm:h-24 md:w-32 md:h-32 lg:w-40 lg:h-40" 
+              />
+              <p className="text-[clamp(1.1rem,3vw,2.5rem)] text-slate-200 leading-snug sm:leading-relaxed font-medium italic relative z-10 px-2 sm:px-6">
+                "{current.comment}"
+              </p>
+            </div>
+
+            {/* Footer with Responsive Sizing */}
+            <footer className="pt-6 sm:pt-8 md:pt-10 flex flex-col items-center">
+              <div className="h-px w-16 sm:w-24 bg-white/10 mb-4 sm:mb-6" />
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-indigo-600/20 px-4 py-2 sm:px-8 sm:py-3 rounded-full border border-indigo-500/30 shadow-lg">
+                <Award size={18} className="text-indigo-400 hidden sm:block" />
+                <span className="text-[10px] sm:text-xs font-bold text-indigo-100 uppercase tracking-widest">Recognized By</span>
+                <span className="text-sm sm:text-lg md:text-xl font-black text-white">{current.clientName}</span>
+              </div>
+            </footer>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Progress Markers - Hidden on very small screens to save space */}
+      <div className="absolute bottom-6 sm:bottom-10 flex gap-2 sm:gap-3 px-4 overflow-x-auto max-w-full">
+        {feedbackList.map((_, i) => (
+          <div 
+            key={i} 
+            className={`h-1 sm:h-1.5 rounded-full transition-all duration-1000 ${
+              i === index ? 'w-10 sm:w-16 md:w-20 bg-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.5)]' : 'w-2 sm:w-3 bg-slate-800'
+            }`} 
+          />
+        ))}
+      </div>
+
+    </div>
+  );
+};

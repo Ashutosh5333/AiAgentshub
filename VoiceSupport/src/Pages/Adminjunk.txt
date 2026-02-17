@@ -1,0 +1,257 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Send, ChevronDown, Quote, Activity, ShieldCheck, HeartPulse } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const EMPLOYEES = [
+  { id: "101", name: "Sarah Jenkins", role: "Senior Medical Coder" },
+  { id: "102", name: "Michael Chen", role: "Payment Posting Specialist" },
+  { id: "103", name: "Amara Okafor", role: "Coding Quality Auditor" },
+];
+
+const CLIENTS = ["Northwest General Hospital", "Summit Healthcare Group", "City Medical Center"];
+
+export const AdminFeedback = ({ onFeedbackSubmit }) => {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [selectedEmp, setSelectedEmp] = useState(null);
+  const [clientName, setClientName] = useState(CLIENTS[0]);
+  const [comment, setComment] = useState('');
+  const [emoji, setEmoji] = useState('🌟');
+
+  const filtered = EMPLOYEES.filter(e => 
+    e.name.toLowerCase().includes(query.toLowerCase()) || e.id.includes(query)
+  );
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (selectedEmp && comment.length >= 10) {
+      onFeedbackSubmit({ ...selectedEmp, clientName, comment, emoji });
+      navigate('/voice'); 
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-[#020617] flex items-center justify-center p-4 relative overflow-hidden font-sans">
+      
+      {/* --- SHARED CINEMATIC STAR BACKGROUND --- */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_#1B2735_0%,_#050608_100%)]" />
+        {[...Array(40)].map((_, i) => (
+          <div key={i} className="absolute bg-white rounded-full animate-pulse"
+            style={{ width: '2px', height: '2px', top: Math.random() * 100 + '%', left: Math.random() * 100 + '%', opacity: Math.random() }}
+          />
+        ))}
+      </div>
+
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative z-10 w-full max-w-2xl bg-white rounded-[3rem] shadow-[0_50px_100px_rgba(0,0,0,0.5)] overflow-hidden"
+      >
+        {/* Top Branding Bar */}
+        <div className="bg-indigo-600 p-4 flex justify-between items-center px-10 text-white/80">
+          <div className="flex items-center gap-2 text-xs font-bold tracking-widest uppercase">
+            <ShieldCheck size={14} /> HIPAA Compliant
+          </div>
+          <div className="flex items-center gap-2 text-xs font-bold tracking-widest uppercase">
+            <Activity size={14} /> Revenue Cycle Excellence
+          </div>
+        </div>
+
+        <div className="p-8 sm:p-12">
+          <div className="text-center mb-10">
+            <div className="w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center mx-auto mb-4 border border-indigo-100">
+              <HeartPulse className="text-indigo-600" size={40} />
+            </div>
+            <h2 className="text-4xl font-black text-slate-900 tracking-tight">Client <span className="text-indigo-600">Appreciation</span></h2>
+            <p className="text-slate-500 mt-2 font-medium">Recognizing excellence in Accelerated Coding & Payment Posting</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            
+            {/* Client Identity */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-black uppercase tracking-widest text-indigo-500 ml-1">Your Organization</label>
+              <div className="relative">
+                <select 
+                  value={clientName} 
+                  onChange={(e) => setClientName(e.target.value)}
+                  className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-slate-800 font-semibold outline-none focus:border-indigo-500 transition-all appearance-none cursor-pointer"
+                >
+                  {CLIENTS.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+                <ChevronDown className="absolute right-4 top-5 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Employee Selection */}
+            <div className="space-y-2 relative">
+               <label className="text-[11px] font-black uppercase tracking-widest text-indigo-500 ml-1">Team Member to Recognize</label>
+               <div className="relative">
+                  <Search className="absolute left-4 top-4 text-slate-400" size={20} />
+                  <input 
+                    type="text" placeholder="Search by name or role..."
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl pl-12 pr-4 py-4 text-slate-800 font-semibold outline-none focus:border-indigo-500 transition-all"
+                    value={query} onChange={(e) => { setQuery(e.target.value); setSelectedEmp(null); }}
+                  />
+               </div>
+               {query && !selectedEmp && (
+                  <div className="absolute z-50 w-full mt-2 bg-white rounded-2xl border border-slate-100 shadow-2xl max-h-48 overflow-auto py-2">
+                    {filtered.map(emp => (
+                      <div key={emp.id} onClick={() => { setSelectedEmp(emp); setQuery(emp.name); }} className="px-6 py-3 hover:bg-indigo-50 cursor-pointer transition flex justify-between items-center">
+                        <div>
+                          <p className="font-bold text-slate-900">{emp.name}</p>
+                          <p className="text-xs text-indigo-600 font-medium">{emp.role}</p>
+                        </div>
+                        <div className="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-500 font-bold uppercase">Select</div>
+                      </div>
+                    ))}
+                  </div>
+               )}
+            </div>
+
+            {selectedEmp && (
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6">
+                {/* Emoji Feedback */}
+                <div className="flex justify-around bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                  {['🌟', '🚀', '🏆', '🙌', '💯'].map(em => (
+                    <button key={em} type="button" onClick={() => setEmoji(em)} className={`text-3xl p-2 rounded-xl transition-all ${emoji === em ? 'bg-white shadow-lg scale-125 border border-indigo-100' : 'opacity-40 grayscale hover:grayscale-0'}`}>{em}</button>
+                  ))}
+                </div>
+
+                <div className="relative">
+                  <textarea 
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-[2rem] p-6 h-36 text-slate-800 outline-none focus:border-indigo-500 transition-all resize-none font-medium"
+                    placeholder="Describe how their work in medical coding or payment posting supported your facility..."
+                    required value={comment} onChange={(e) => setComment(e.target.value)}
+                  />
+                  <Quote className="absolute bottom-4 right-6 text-slate-200" size={40} />
+                </div>
+
+                <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-5 rounded-2xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-indigo-500/20 active:scale-95 text-lg">
+                  SUBMIT TO THE WALL <Send size={20} />
+                </button>
+              </motion.div>
+            )}
+          </form>
+        </div>
+        
+        {/* Footer Info */}
+        <div className="bg-slate-50 p-6 text-center border-t border-slate-100">
+          <p className="text-slate-400 text-xs font-bold uppercase tracking-widest leading-relaxed">
+            Accelerated Solutions for Medical Coding & Payment Posting <br/>
+            <span className="text-indigo-400">Transforming Healthcare Revenue Cycles</span>
+          </p>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+// ===========> first 
+
+// import React, { useState } from 'react';
+// import { useNavigate } from 'react-router-dom';
+// import { Search, Send, User, ChevronDown, Quote } from 'lucide-react';
+
+// const EMPLOYEES = [
+//   { id: "101", name: "Sarah Jenkins", role: "Senior UX Designer" },
+//   { id: "102", name: "Michael Chen", role: "Full Stack Engineer" },
+//   { id: "103", name: "Amara Okafor", role: "Product Manager" },
+// ];
+
+// const CLIENTS = ["James Harrison (CEO)", "Linda Wu (Director)", "Tech Stakeholder"];
+
+// export const AdminFeedback = ({ onFeedbackSubmit }) => {
+//   const navigate = useNavigate();
+//   const [query, setQuery] = useState('');
+//   const [selectedEmp, setSelectedEmp] = useState(null);
+//   const [clientName, setClientName] = useState(CLIENTS[0]);
+//   const [comment, setComment] = useState('');
+//   const [emoji, setEmoji] = useState('🌟');
+
+//   const filtered = EMPLOYEES.filter(e => 
+//     e.name.toLowerCase().includes(query.toLowerCase()) || e.id.includes(query)
+//   );
+
+//   const handleSubmit = (e) => {
+//     e.preventDefault();
+//     if (selectedEmp && comment.length >= 10) {
+//       onFeedbackSubmit({ ...selectedEmp, clientName, comment, emoji });
+//       navigate('/voice'); 
+//     }
+//   };
+
+//   return (
+//     <div className="min-h-screen bg-[#020617] flex items-center justify-center p-6 text-white">
+//       <div className="w-full max-w-xl bg-slate-900/50 backdrop-blur-2xl p-10 rounded-[2.5rem] border border-white/10 shadow-2xl">
+//         <div className="text-center mb-8">
+//           <div className="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-indigo-500/30">
+//             <Quote size={30} />
+//           </div>
+//           <h2 className="text-3xl font-black tracking-tight">Client <span className="text-indigo-500">Voice</span></h2>
+//           <p className="text-slate-400 text-sm mt-1">Submit high-impact appreciation</p>
+//         </div>
+
+//         <form onSubmit={handleSubmit} className="space-y-6">
+//           {/* Client Selection */}
+//           <div className="space-y-2">
+//             <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-400 ml-1">Providing Feedback As</label>
+//             <div className="relative">
+//               <select 
+//                 value={clientName} 
+//                 onChange={(e) => setClientName(e.target.value)}
+//                 className="w-full bg-slate-800 rounded-xl p-4 border-none outline-none appearance-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer"
+//               >
+//                 {CLIENTS.map(c => <option key={c} value={c}>{c}</option>)}
+//               </select>
+//               <ChevronDown className="absolute right-4 top-4 text-slate-500 pointer-events-none" />
+//             </div>
+//           </div>
+
+//           {/* Employee Search */}
+//           <div className="space-y-2 relative">
+//              <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-400 ml-1">Recognizing Team Member</label>
+//              <div className="relative">
+//                 <Search className="absolute left-4 top-4 text-slate-500" size={18} />
+//                 <input 
+//                   type="text" placeholder="Start typing name..."
+//                   className="w-full bg-slate-800 rounded-xl pl-12 pr-4 py-4 border-none focus:ring-2 focus:ring-indigo-500 outline-none"
+//                   value={query} onChange={(e) => { setQuery(e.target.value); setSelectedEmp(null); }}
+//                 />
+//              </div>
+//              {query && !selectedEmp && (
+//                 <div className="absolute z-50 w-full mt-2 bg-slate-800 rounded-xl border border-white/10 shadow-2xl max-h-48 overflow-auto">
+//                   {filtered.map(emp => (
+//                     <div key={emp.id} onClick={() => { setSelectedEmp(emp); setQuery(emp.name); }} className="p-4 hover:bg-indigo-600 cursor-pointer transition">
+//                       <p className="font-bold">{emp.name}</p>
+//                       <p className="text-xs text-slate-400">{emp.role}</p>
+//                     </div>
+//                   ))}
+//                 </div>
+//              )}
+//           </div>
+
+//           {selectedEmp && (
+//             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
+//               <div className="flex justify-around bg-slate-800/50 p-3 rounded-xl">
+//                 {['🌟', '🚀', '🏆', '🙌', '👏'].map(em => (
+//                   <button key={em} type="button" onClick={() => setEmoji(em)} className={`text-2xl p-2 rounded-lg transition ${emoji === em ? 'bg-indigo-600 scale-110' : 'opacity-30 hover:opacity-100'}`}>{em}</button>
+//                 ))}
+//               </div>
+//               <textarea 
+//                 className="w-full bg-slate-800 rounded-2xl p-5 h-32 border-none focus:ring-2 focus:ring-indigo-500 outline-none resize-none"
+//                 placeholder="Describe their impact..."
+//                 required value={comment} onChange={(e) => setComment(e.target.value)}
+//               />
+//               <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-xl flex items-center justify-center gap-3 transition-all shadow-xl shadow-indigo-500/20 active:scale-95">
+//                 SUBMIT REVIEW <Send size={18} />
+//               </button>
+//             </div>
+//           )}
+//         </form>
+//       </div>
+//     </div>
+//   );
+// };
